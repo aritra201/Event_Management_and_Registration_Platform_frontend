@@ -10,3 +10,9 @@ export async function setupOrganizationRequest(body) {
   const res = await api.post('/organization/setup', body)
   return res.data.data
 }
+
+/** @param {Record<string, unknown>} body */
+export async function updateOrganizationRequest(body) {
+  const res = await api.put('/organization/me', body)
+  return res.data.data
+}

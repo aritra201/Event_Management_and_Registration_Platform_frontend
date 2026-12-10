@@ -29,9 +29,12 @@ export function DashboardPage() {
         </div>
       ) : null}
 
-      <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-        No events yet — the event list and create flow come in the next module.
-      </div>
+      <Link
+        to="/events/new"
+        className="mt-8 inline-flex rounded-xl border border-indigo-200 bg-indigo-50 px-6 py-4 text-sm font-medium text-indigo-900 hover:bg-indigo-100"
+      >
+        Create your first event →
+      </Link>
     </div>
   )
 }

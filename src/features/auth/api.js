@@ -63,6 +63,12 @@ export function persistAuthSession(session) {
   })
 }
 
+/** @param {{ current_password: string, new_password: string, confirm_password: string }} body */
+export async function changePasswordRequest(body) {
+  const res = await api.post('/auth/change-password', body)
+  return res.data
+}
+
 export async function logoutRequest() {
   const refreshToken = localStorage.getItem('refreshToken')
   const accessToken = localStorage.getItem('accessToken')
