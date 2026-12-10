@@ -9,6 +9,11 @@ export const EVENT_STATUS = {
 
 export const EVENT_MODES = ['online', 'offline', 'hybrid']
 
+export const REGISTRATION_STATUS = {
+  CONFIRMED: 'confirmed',
+  CANCELLED: 'cancelled',
+}
+
 export const REGISTRATION_STATE = {
   OPEN: 'open',
   NOT_STARTED: 'not_started',

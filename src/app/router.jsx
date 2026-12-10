@@ -15,7 +15,7 @@ import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { EventLayout } from '@/features/events/components/EventLayout'
 import { CreateEventPage } from '@/features/events/pages/CreateEventPage'
 import { EventEditPage } from '@/features/events/pages/EventEditPage'
-import { EventModulePlaceholderPage } from '@/features/events/pages/EventModulePlaceholderPage'
+import { ParticipantsPage } from '@/features/participants/pages/ParticipantsPage'
 import { FormBuilderPage } from '@/features/form-builder/pages/FormBuilderPage'
 import { LandingBuilderPage } from '@/features/landing-builder/pages/LandingBuilderPage'
 import { TicketsPage } from '@/features/tickets/pages/TicketsPage'
@@ -89,15 +89,7 @@ export const router = createBrowserRouter([
               { path: 'landing', element: <LandingBuilderPage /> },
               { path: 'form', element: <FormBuilderPage /> },
               { path: 'tickets', element: <TicketsPage /> },
-              {
-                path: 'participants',
-                element: (
-                  <EventModulePlaceholderPage
-                    title="Participants"
-                    moduleLabel="Participants list"
-                  />
-                ),
-              },
+              { path: 'participants', element: <ParticipantsPage /> },
             ],
           },
           { path: 'profile', element: <ProfilePage /> },
