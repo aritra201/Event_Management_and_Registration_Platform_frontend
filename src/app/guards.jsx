@@ -1,34 +1,60 @@
 import { Navigate, Outlet } from 'react-router-dom'
 
+import { useAuthContext } from '@/app/AuthProvider'
+import { PageSpinner } from '@/components/PageSpinner'
 import { ROLE } from '@/constants/api'
-import { hasTokens, getStoredUser } from '@/lib/auth-storage'
 
-/** @param {{ children?: import('react').ReactNode }} props */
-export function RequireOrg({ children }) {
-  const user = getStoredUser()
-  if (!hasTokens() || user?.role_id !== ROLE.ORG) {
+export function RequireOrg() {
+  const { bootstrapping, isAuthenticated, roleId, needsOrgSetup, organization } =
+    useAuthContext()
+
+  if (bootstrapping) return <PageSpinner label="Checking your session…" />
+  if (!isAuthenticated || roleId !== ROLE.ORG) {
     return <Navigate to="/login" replace />
   }
-  return children ?? <Outlet />
+  if (needsOrgSetup || !organization) {
+    return <Navigate to="/complete-organization" replace />
+  }
+  return <Outlet />
 }
 
-/** @param {{ children?: import('react').ReactNode }} props */
-export function RequireAdmin({ children }) {
-  const user = getStoredUser()
-  if (!hasTokens() || user?.role_id !== ROLE.ADMIN) {
-    return <Navigate to="/admin/login" replace />
-  }
-  return children ?? <Outlet />
-}
+export function RequireOrgSetup() {
+  const { bootstrapping, isAuthenticated, roleId, needsOrgSetup } =
+    useAuthContext()
 
-/** @param {{ children?: import('react').ReactNode }} props */
-export function GuestOnly({ children }) {
-  const user = getStoredUser()
-  if (hasTokens() && user?.role_id === ROLE.ADMIN) {
-    return <Navigate to="/admin" replace />
+  if (bootstrapping) return <PageSpinner label="Loading…" />
+  if (!isAuthenticated || roleId !== ROLE.ORG) {
+    return <Navigate to="/login" replace />
   }
-  if (hasTokens() && user?.role_id === ROLE.ORG) {
+  if (!needsOrgSetup) {
     return <Navigate to="/dashboard" replace />
   }
-  return children ?? <Outlet />
+  return <Outlet />
+}
+
+export function RequireAdmin() {
+  const { bootstrapping, isAuthenticated, roleId } = useAuthContext()
+
+  if (bootstrapping) return <PageSpinner label="Checking your session…" />
+  if (!isAuthenticated || roleId !== ROLE.ADMIN) {
+    return <Navigate to="/admin/login" replace />
+  }
+  return <Outlet />
+}
+
+export function GuestOnly() {
+  const { bootstrapping, isAuthenticated, roleId, needsOrgSetup } =
+    useAuthContext()
+
+  if (bootstrapping) return <PageSpinner label="Loading…" />
+  if (isAuthenticated && roleId === ROLE.ADMIN) {
+    return <Navigate to="/admin" replace />
+  }
+  if (isAuthenticated && roleId === ROLE.ORG) {
+    if (needsOrgSetup) {
+      return <Navigate to="/complete-organization" replace />
+    }
+    return <Navigate to="/dashboard" replace />
+  }
+  return <Outlet />
 }
