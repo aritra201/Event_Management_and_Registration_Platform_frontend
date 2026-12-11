@@ -6,12 +6,6 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/Button'
 import { EVENT_STATUS } from '@/constants/api'
 import { PageSpinner } from '@/components/PageSpinner'
-
-const EventStatsPanel = lazy(() =>
-  import('@/features/events/components/EventStatsPanel').then((m) => ({
-    default: m.EventStatsPanel,
-  })),
-)
 import { EventWizardSteps } from '@/features/events/components/EventWizardSteps'
 import {
   useCancelEvent,
@@ -27,6 +21,12 @@ import {
 } from '@/features/events/utils/publish'
 import { formatDate, formatTime } from '@/lib/format'
 import { getApiMessage } from '@/lib/errors'
+
+const EventStatsPanel = lazy(() =>
+  import('@/features/events/components/EventStatsPanel').then((m) => ({
+    default: m.EventStatsPanel,
+  })),
+)
 
 const QUICK_LINKS = [
   { label: 'Details', path: 'edit' },

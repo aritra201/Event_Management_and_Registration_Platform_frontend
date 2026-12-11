@@ -1,10 +1,11 @@
 import { Label } from '@/components/ui/Label'
 import { Select } from '@/components/ui/Select'
 import { CHOICE_FIELD_TYPES } from '@/constants/api'
+import { registrationFormFields } from '@/features/public-event/lib/registrationSchema'
 
 /** @param {{ fields: Array<Record<string, unknown>> }} props */
 export function RegistrationFormPreview({ fields }) {
-  const sorted = [...fields].sort(
+  const sorted = [...registrationFormFields(fields)].sort(
     (a, b) => (a.position ?? 0) - (b.position ?? 0),
   )
 

@@ -10,13 +10,20 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^[0-9]{7,15}$/
 const CC_RE = /^\+\d{1,4}$/
 
+const SKIP_PUBLIC_FIELD_TYPES = new Set(['file'])
+
+/** Fields shown on the public registration form (bonus `file` type is not wired). */
+export function registrationFormFields(fields) {
+  return (fields || []).filter((f) => !SKIP_PUBLIC_FIELD_TYPES.has(f.type))
+}
+
 /**
  * @param {Array<Record<string, unknown>>} fields
  */
 export function buildRegistrationDefaults(fields) {
   /** @type {Record<string, unknown>} */
   const values = { ticket_category_id: '' }
-  for (const field of fields) {
+  for (const field of registrationFormFields(fields)) {
     const key = field.field_key
     if (field.type === 'checkbox') {
       values[key] = []
@@ -42,7 +49,7 @@ export function buildRegistrationSchema(fields) {
       .positive('Select a ticket'),
   }
 
-  for (const field of fields) {
+  for (const field of registrationFormFields(fields)) {
     const key = field.field_key
     const v = field.validation || {}
     const options = (field.options || []).filter(Boolean)
@@ -169,7 +176,7 @@ export function buildAnswersPayload(values, fields) {
   /** @type {Record<string, unknown>} */
   const answers = {}
 
-  for (const field of fields) {
+  for (const field of registrationFormFields(fields)) {
     const key = field.field_key
     let value = values[key]
 
@@ -212,6 +219,6 @@ export function buildAnswersPayload(values, fields) {
 export function effectiveRegistrationState(payload) {
   const event = payload?.event || {}
   if (event.status === 'cancelled') return 'cancelled'
-  if (event.status === 'closed') return 'closed_manual'
+  if (event.status === 'closed' || event.status === 'taken_down') return 'closed_manual'
   return payload?.registration_state || 'closed_manual'
 }

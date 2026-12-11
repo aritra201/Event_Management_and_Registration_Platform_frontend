@@ -12,9 +12,10 @@ import {
   buildRegistrationDefaults,
   buildRegistrationSchema,
   effectiveRegistrationState,
+  registrationFormFields,
 } from '@/features/public-event/lib/registrationSchema'
 import { usePublicRegistration } from '@/features/public-event/hooks'
-import { formatDate } from '@/lib/format'
+import { formatRegistrationScheduleAt } from '@/lib/format'
 import { getApiMessage, getFieldErrors } from '@/lib/errors'
 
 /**
@@ -31,7 +32,7 @@ export function PublicRegistrationPanel({ payload, onRefetch, eventSlug }) {
   const registerMutation = usePublicRegistration(slug)
 
   const fields = useMemo(
-    () => /** @type {Array<Record<string, unknown>>} */ (payload.form_fields || []),
+    () => registrationFormFields(payload.form_fields || []),
     [payload.form_fields],
   )
   const categories = payload.ticket_categories || []
@@ -48,6 +49,7 @@ export function PublicRegistrationPanel({ payload, onRefetch, eventSlug }) {
     setError,
     watch,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
@@ -55,6 +57,21 @@ export function PublicRegistrationPanel({ payload, onRefetch, eventSlug }) {
   })
 
   const ticketId = watch('ticket_category_id')
+
+  useEffect(() => {
+    reset(defaultValues)
+  }, [slug, defaultValues, reset])
+
+  const availableCategories = categories.filter(
+    (c) => Number(c.remaining ?? 0) > 0,
+  )
+
+  useEffect(() => {
+    if (availableCategories.length !== 1 || ticketId) return
+    setValue('ticket_category_id', Number(availableCategories[0].id), {
+      shouldValidate: true,
+    })
+  }, [availableCategories, ticketId, setValue])
 
   useEffect(() => {
     const first = Object.keys(errors)[0]
@@ -101,6 +118,22 @@ export function PublicRegistrationPanel({ payload, onRefetch, eventSlug }) {
 
   if (state !== 'open') {
     return <RegistrationClosedMessage state={state} event={payload.event} />
+  }
+
+  if (categories.length === 0) {
+    return (
+      <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        Registration is not open yet — no ticket categories are available.
+      </p>
+    )
+  }
+
+  if (availableCategories.length === 0) {
+    return (
+      <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        All tickets are sold out.
+      </p>
+    )
   }
 
   return (
@@ -150,7 +183,10 @@ function RegistrationClosedMessage({ state, event }) {
   const start = event?.registration_start_at
   let text = 'Registrations are closed.'
   if (state === 'not_started' && start) {
-    text = `Registration opens on ${formatDate(start, { dateStyle: 'long' })}.`
+    const when = formatRegistrationScheduleAt(start)
+    text = when
+      ? `Registration opens on ${when}.`
+      : 'Registration has not opened yet.'
   } else if (state === 'closed_date') {
     text = 'Registration has ended.'
   } else if (state === 'closed_manual') {

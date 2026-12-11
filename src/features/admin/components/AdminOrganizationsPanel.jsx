@@ -105,18 +105,20 @@ export function AdminOrganizationsPanel() {
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div className="relative flex-1">
+        <div className="flex-1">
           <Label className="text-slate-400" htmlFor="admin-org-q">
             Search
           </Label>
-          <Search className="pointer-events-none absolute left-3 top-9 h-4 w-4 text-slate-500" />
-          <Input
-            id="admin-org-q"
-            className="border-slate-600 bg-slate-900 pl-9"
-            placeholder="Organization name…"
-            value={qRaw}
-            onChange={(e) => patchParams({ q: e.target.value, page: 1 })}
-          />
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+            <Input
+              id="admin-org-q"
+              className="border-slate-600 bg-slate-900 pl-9 text-slate-100"
+              placeholder="Organization name…"
+              value={qRaw}
+              onChange={(e) => patchParams({ q: e.target.value, page: 1 })}
+            />
+          </div>
         </div>
         <div className="w-full sm:w-48">
           <Label className="text-slate-400" htmlFor="admin-org-status">
@@ -124,7 +126,7 @@ export function AdminOrganizationsPanel() {
           </Label>
           <Select
             id="admin-org-status"
-            className="border-slate-600 bg-slate-900"
+            className="border-slate-600 bg-slate-900 text-slate-100"
             value={status}
             onChange={(e) => patchParams({ status: e.target.value, page: 1 })}
           >
@@ -139,7 +141,7 @@ export function AdminOrganizationsPanel() {
 
       {items.length === 0 ? (
         <EmptyState
-          className="border-slate-700 bg-slate-800/50 text-slate-300"
+          variant="dark"
           title="No organizations"
           description={
             q || status
@@ -192,6 +194,7 @@ export function AdminOrganizationsPanel() {
           </div>
           {pagination && pagination.totalPages > 1 ? (
             <Pagination
+              variant="dark"
               page={pagination.page}
               totalPages={pagination.totalPages}
               onPageChange={(p) => patchParams({ page: p })}

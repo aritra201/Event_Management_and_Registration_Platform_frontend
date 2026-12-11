@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import { downloadBlob } from '@/lib/download'
 
 export async function fetchPublicEvent(slug) {
   const res = await api.get(`/public/events/${slug}`)
@@ -24,7 +25,6 @@ export async function fetchRegistrationConfirmation(registrationCode) {
  * @param {'pdf' | 'png'} format
  */
 export async function downloadRegistrationTicket(registrationCode, format) {
-  const { downloadBlob } = await import('@/lib/download')
   const ext = format === 'png' ? 'png' : 'pdf'
   await downloadBlob(
     `/public/registrations/${registrationCode}/ticket`,

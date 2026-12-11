@@ -23,6 +23,20 @@ export function formatDateTime(iso) {
   }).format(date)
 }
 
+/** registration_start_at / registration_end_at may be ISO datetimes from the API. */
+export function formatRegistrationScheduleAt(iso) {
+  if (!iso) return null
+  const str = String(iso)
+  const datePart = str.slice(0, 10)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(datePart) && str.length <= 10) {
+    return formatDate(datePart, { dateStyle: 'long' })
+  }
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return formatDateTime(iso)
+  }
+  return formatDateTime(iso)
+}
+
 export function formatTime(timeStr) {
   if (!timeStr) return '—'
   const [h, m] = timeStr.split(':')

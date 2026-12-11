@@ -1,6 +1,6 @@
 import { Building2, CalendarDays, Users } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { useAuthContext } from '@/app/AuthProvider'
@@ -45,7 +45,7 @@ export function AdminHomePage() {
     setSearchParams(params, { replace: true })
   }
 
-  async function handleSignOut() {
+  async function endAdminSession(loginPath) {
     setSigningOut(true)
     try {
       await logoutRequest()
@@ -54,7 +54,7 @@ export function AdminHomePage() {
     } finally {
       signOutLocal()
       setSigningOut(false)
-      navigate('/admin/login', { replace: true })
+      navigate(loginPath, { replace: true })
     }
   }
 
@@ -68,17 +68,21 @@ export function AdminHomePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/login">
-            <Button type="button" variant="secondary" size="sm">
-              Organization app
-            </Button>
-          </Link>
           <Button
             type="button"
             variant="secondary"
             size="sm"
             loading={signingOut}
-            onClick={handleSignOut}
+            onClick={() => endAdminSession('/login')}
+          >
+            Organization app
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={signingOut}
+            onClick={() => endAdminSession('/admin/login')}
           >
             Sign out
           </Button>

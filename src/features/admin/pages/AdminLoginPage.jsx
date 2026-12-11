@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { useAuthContext } from '@/app/AuthProvider'
@@ -11,11 +11,13 @@ import { Label } from '@/components/ui/Label'
 import { ROLE } from '@/constants/api'
 import { loginRequest, logoutRequest, persistAuthSession } from '@/features/auth/api'
 import { loginSchema } from '@/features/auth/schemas'
+import { hasTokens } from '@/lib/auth-storage'
 import { getApiMessage, getFieldErrors } from '@/lib/errors'
 
 export function AdminLoginPage() {
   const navigate = useNavigate()
-  const { applySession, signOutLocal } = useAuthContext()
+  const { bootstrapping, isAuthenticated, roleId, applySession, signOutLocal } =
+    useAuthContext()
 
   const form = useForm({
     resolver: zodResolver(loginSchema),
@@ -32,8 +34,14 @@ export function AdminLoginPage() {
   async function onSubmit(values) {
     try {
       const session = await loginRequest(values)
-      if (session.publicUserData?.role_id !== ROLE.ADMIN) {
-        await logoutRequest().catch(() => signOutLocal())
+      if (Number(session.publicUserData?.role_id) !== ROLE.ADMIN) {
+        if (hasTokens()) {
+          try {
+            await logoutRequest()
+          } catch {
+            signOutLocal()
+          }
+        }
         signOutLocal()
         toast.error('Not an admin account')
         return
@@ -51,6 +59,10 @@ export function AdminLoginPage() {
         toast.error(getApiMessage(err))
       }
     }
+  }
+
+  if (!bootstrapping && isAuthenticated && roleId === ROLE.ADMIN) {
+    return <Navigate to="/admin" replace />
   }
 
   return (

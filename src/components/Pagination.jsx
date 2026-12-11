@@ -9,19 +9,32 @@ import { cn } from '@/lib/cn'
  *   totalPages: number
  *   onPageChange: (page: number) => void
  *   className?: string
+ *   variant?: 'light' | 'dark'
  * }} props
  */
-export function Pagination({ page, totalPages, onPageChange, className }) {
+export function Pagination({
+  page,
+  totalPages,
+  onPageChange,
+  className,
+  variant = 'light',
+}) {
   if (!totalPages || totalPages <= 1) return null
 
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4',
+        'flex flex-wrap items-center justify-between gap-3 border-t pt-4',
+        variant === 'dark' ? 'border-slate-700' : 'border-slate-200',
         className,
       )}
     >
-      <p className="text-sm text-slate-600">
+      <p
+        className={cn(
+          'text-sm',
+          variant === 'dark' ? 'text-slate-400' : 'text-slate-600',
+        )}
+      >
         Page {page} of {totalPages}
       </p>
       <div className="flex gap-2">

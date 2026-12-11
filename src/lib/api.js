@@ -32,7 +32,11 @@ async function refreshAccessToken() {
 function clearSessionAndRedirect() {
   localStorage.removeItem('accessToken')
   localStorage.removeItem('refreshToken')
-  window.location.href = '/login'
+  localStorage.removeItem('emrpUser')
+  const loginPath = window.location.pathname.startsWith('/admin')
+    ? '/admin/login'
+    : '/login'
+  window.location.href = loginPath
 }
 
 api.interceptors.response.use(

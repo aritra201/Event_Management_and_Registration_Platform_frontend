@@ -36,6 +36,7 @@ export function useUpdateOrganizationStatus() {
     mutationFn: ({ orgId, status }) => patchOrganizationStatus(orgId, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'organizations'] })
+      queryClient.invalidateQueries({ queryKey: adminKeys.stats })
     },
   })
 }
@@ -55,6 +56,7 @@ export function useTakeDownAdminEvent() {
     mutationFn: takeDownAdminEvent,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'events'] })
+      queryClient.invalidateQueries({ queryKey: adminKeys.stats })
     },
   })
 }

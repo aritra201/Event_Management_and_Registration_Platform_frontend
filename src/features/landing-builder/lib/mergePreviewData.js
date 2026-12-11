@@ -85,9 +85,10 @@ export function mergePreviewData({
     ({
       event: pickPublicEvent(event),
       form_fields: formFields,
-      registration_state: 'open',
       ticket_categories: [],
       seats_remaining: null,
+      // Safe default when /preview is unavailable — avoid showing a live form incorrectly.
+      registration_state: 'closed_manual',
     })
 
   return {
