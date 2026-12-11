@@ -20,10 +20,15 @@ export async function fetchRegistrationConfirmation(registrationCode) {
   return res.data.data
 }
 
-/**
- * @param {string} registrationCode
- * @param {'pdf' | 'png'} format
- */
+// PNG ticket (QR only) for inline display — do not use as cross-origin img src.
+export async function fetchRegistrationTicketPng(registrationCode) {
+  const res = await api.get(`/public/registrations/${registrationCode}/ticket`, {
+    params: { format: 'png' },
+    responseType: 'blob',
+  })
+  return res.data
+}
+
 export async function downloadRegistrationTicket(registrationCode, format) {
   const ext = format === 'png' ? 'png' : 'pdf'
   await downloadBlob(

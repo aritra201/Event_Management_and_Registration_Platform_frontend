@@ -1,11 +1,14 @@
 import { CheckCircle2, Copy } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { PageSpinner } from '@/components/PageSpinner'
 import { Button } from '@/components/ui/Button'
-import { downloadRegistrationTicket } from '@/features/public-event/api'
+import {
+  downloadRegistrationTicket,
+  fetchRegistrationTicketPng,
+} from '@/features/public-event/api'
 import { useRegistrationConfirmation } from '@/features/public-event/hooks'
 import { formatDate, formatTime } from '@/lib/format'
 import { getApiMessage } from '@/lib/errors'
@@ -14,6 +17,48 @@ export function ConfirmationPage() {
   const { slug, code } = useParams()
   const { data, isLoading, isError } = useRegistrationConfirmation(code)
   const [downloading, setDownloading] = useState(null)
+  const [qrPreviewUrl, setQrPreviewUrl] = useState(null)
+  const [qrPreviewLoading, setQrPreviewLoading] = useState(false)
+  const [qrPreviewError, setQrPreviewError] = useState(false)
+
+  const cloudTicketImage = data?.ticket_png_url ?? null
+
+  useEffect(() => {
+    if (!code || isLoading || isError || !data) return
+    if (cloudTicketImage) {
+      setQrPreviewUrl(null)
+      setQrPreviewLoading(false)
+      setQrPreviewError(false)
+      return
+    }
+
+    let cancelled = false
+    setQrPreviewLoading(true)
+    setQrPreviewError(false)
+
+    fetchRegistrationTicketPng(code)
+      .then((blob) => {
+        if (cancelled) return
+        setQrPreviewUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev)
+          return URL.createObjectURL(blob)
+        })
+      })
+      .catch(() => {
+        if (!cancelled) setQrPreviewError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setQrPreviewLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+      setQrPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev)
+        return null
+      })
+    }
+  }, [cloudTicketImage, code, data, isError, isLoading])
 
   async function handleTicket(format) {
     if (!code) return
@@ -148,7 +193,58 @@ export function ConfirmationPage() {
           ) : null}
         </dl>
 
-        <div className="mt-8 flex flex-col gap-2 sm:flex-row">
+        <section
+          className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-6 text-center"
+          aria-labelledby="check-in-qr-heading"
+        >
+          <h2
+            id="check-in-qr-heading"
+            className="text-sm font-semibold text-slate-900"
+          >
+            Check-in QR code
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Scanning opens your ticket on mobile. Present this at check-in.
+          </p>
+          <div className="mt-4 flex min-h-[13rem] items-center justify-center">
+            {qrPreviewLoading ? (
+              <p className="text-sm text-slate-500">Loading ticket…</p>
+            ) : cloudTicketImage ? (
+              <img
+                src={cloudTicketImage}
+                alt="Event ticket with check-in QR code"
+                className="mx-auto max-h-72 w-auto rounded-lg border border-slate-200 bg-white shadow-sm"
+              />
+            ) : qrPreviewUrl ? (
+              <img
+                src={qrPreviewUrl}
+                alt="Registration check-in QR code"
+                className="mx-auto max-h-52 w-auto rounded-lg border border-slate-200 bg-white p-2 shadow-sm"
+                width={208}
+                height={208}
+              />
+            ) : qrPreviewError ? (
+              <p className="text-sm text-slate-600">
+                Could not load the QR preview. Use Download PNG or PDF below.
+              </p>
+            ) : null}
+          </div>
+        </section>
+
+        {data.ticket_pdf_url ? (
+          <p className="mt-4 text-center text-sm">
+            <a
+              href={data.ticket_pdf_url}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-indigo-600 hover:underline"
+            >
+              Open PDF ticket in browser
+            </a>
+          </p>
+        ) : null}
+
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <Button
             type="button"
             variant="secondary"
@@ -156,7 +252,7 @@ export function ConfirmationPage() {
             loading={downloading === 'pdf'}
             onClick={() => handleTicket('pdf')}
           >
-            Download PDF
+            Download ticket (PDF)
           </Button>
           <Button
             type="button"
@@ -165,7 +261,7 @@ export function ConfirmationPage() {
             loading={downloading === 'png'}
             onClick={() => handleTicket('png')}
           >
-            Download PNG
+            Download QR (PNG)
           </Button>
         </div>
 
