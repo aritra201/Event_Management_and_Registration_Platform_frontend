@@ -65,7 +65,7 @@ export function SignupPage() {
       </p>
 
       <div className="mt-6">
-        <GoogleSignInButton />
+        <GoogleSignInButton variant="signup" />
       </div>
       <AuthDivider />
 

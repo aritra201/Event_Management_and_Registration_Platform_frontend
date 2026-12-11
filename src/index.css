@@ -14,3 +14,23 @@ body {
 #root {
   min-height: 100svh;
 }
+
+/* Google Sign-In (GSI) — width must be set in pixels; center iframe in auth card */
+.google-sign-in-container {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.google-sign-in-container > div {
+  display: flex !important;
+  width: 100% !important;
+  justify-content: center !important;
+}
+
+.google-sign-in-container iframe {
+  display: block;
+  max-width: 100%;
+}
