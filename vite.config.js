@@ -1,3 +1,4 @@
+
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,7 +8,6 @@ import { defineConfig } from 'vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -16,10 +16,13 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
+    host: '127.0.0.1',
+    port: 5173,
     strictPort: true,
   },
   preview: {
-    port: 3000,
+    host: '127.0.0.1',
+    port: 4173,
+    strictPort: true,
   },
 })
