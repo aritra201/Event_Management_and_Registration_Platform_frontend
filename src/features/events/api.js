@@ -51,3 +51,18 @@ export async function unpublishEvent(eventId) {
   const res = await api.patch(`/events/${eventId}/unpublish`)
   return res.data.data
 }
+
+export async function closeRegistrations(eventId) {
+  const res = await api.patch(`/events/${eventId}/close-registrations`)
+  return res.data.data
+}
+
+export async function reopenRegistrations(eventId) {
+  const res = await api.patch(`/events/${eventId}/reopen-registrations`)
+  return res.data.data
+}
+
+export async function cancelEvent(eventId) {
+  const res = await api.patch(`/events/${eventId}/cancel`)
+  return res.data.data
+}

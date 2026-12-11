@@ -2,11 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import {
+  cancelEvent,
+  closeRegistrations,
   createEvent,
   deleteEvent,
   fetchEventById,
+  fetchEventStats,
   fetchEvents,
   publishEvent,
+  reopenRegistrations,
   unpublishEvent,
   updateEvent,
 } from '@/features/events/api'
@@ -18,6 +22,7 @@ export const eventKeys = {
   list: (params) => [...eventKeys.lists(), params],
   details: () => [...eventKeys.all, 'detail'],
   detail: (id) => [...eventKeys.details(), String(id)],
+  stats: (id) => [...eventKeys.details(), String(id), 'stats'],
 }
 
 export function useEventsList(params) {
@@ -89,4 +94,36 @@ export function useUnpublishEvent(eventId) {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
     },
   })
+}
+
+export function useEventStats(eventId) {
+  return useQuery({
+    queryKey: eventKeys.stats(eventId),
+    queryFn: () => fetchEventStats(eventId),
+    enabled: Boolean(eventId),
+  })
+}
+
+function useEventLifecycleMutation(eventId, mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: (data) => {
+      queryClient.setQueryData(eventKeys.detail(eventId), data)
+      queryClient.invalidateQueries({ queryKey: eventKeys.stats(eventId) })
+      queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
+    },
+  })
+}
+
+export function useCloseRegistrations(eventId) {
+  return useEventLifecycleMutation(eventId, () => closeRegistrations(eventId))
+}
+
+export function useReopenRegistrations(eventId) {
+  return useEventLifecycleMutation(eventId, () => reopenRegistrations(eventId))
+}
+
+export function useCancelEvent(eventId) {
+  return useEventLifecycleMutation(eventId, () => cancelEvent(eventId))
 }
