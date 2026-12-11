@@ -9,13 +9,13 @@ import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { Label } from '@/components/ui/Label'
 import { ROLE } from '@/constants/api'
-import { loginRequest, persistAuthSession } from '@/features/auth/api'
+import { loginRequest, logoutRequest, persistAuthSession } from '@/features/auth/api'
 import { loginSchema } from '@/features/auth/schemas'
 import { getApiMessage, getFieldErrors } from '@/lib/errors'
 
 export function AdminLoginPage() {
   const navigate = useNavigate()
-  const { applySession } = useAuthContext()
+  const { applySession, signOutLocal } = useAuthContext()
 
   const form = useForm({
     resolver: zodResolver(loginSchema),
@@ -33,6 +33,8 @@ export function AdminLoginPage() {
     try {
       const session = await loginRequest(values)
       if (session.publicUserData?.role_id !== ROLE.ADMIN) {
+        await logoutRequest().catch(() => signOutLocal())
+        signOutLocal()
         toast.error('Not an admin account')
         return
       }

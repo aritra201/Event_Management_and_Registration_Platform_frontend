@@ -1,11 +1,17 @@
 import { Copy, ExternalLink, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/Button'
 import { EVENT_STATUS } from '@/constants/api'
-import { EventStatsPanel } from '@/features/events/components/EventStatsPanel'
+import { PageSpinner } from '@/components/PageSpinner'
+
+const EventStatsPanel = lazy(() =>
+  import('@/features/events/components/EventStatsPanel').then((m) => ({
+    default: m.EventStatsPanel,
+  })),
+)
 import { EventWizardSteps } from '@/features/events/components/EventWizardSteps'
 import {
   useCancelEvent,
@@ -176,7 +182,9 @@ export function EventOverviewPage() {
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Registration stats</h2>
         <div className="mt-4">
-          <EventStatsPanel eventId={event.id} />
+          <Suspense fallback={<PageSpinner label="Loading stats…" />}>
+            <EventStatsPanel eventId={event.id} />
+          </Suspense>
         </div>
       </section>
 

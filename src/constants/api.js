@@ -51,3 +51,8 @@ export const SECTION_TYPES = [
 export const TEMPLATES = ['classic', 'modern']
 
 export const ROLE = { ORG: 1, ADMIN: 2 }
+
+export const ORG_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+}
